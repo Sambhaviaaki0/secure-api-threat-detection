@@ -261,12 +261,6 @@ Password: admin123
 
 ---
 
-## 📸 Screenshots
-
-> *Add screenshots of Postman requests here after running the project*
-
----
-
 ## 🔮 Future Improvements
 
 - [ ] Rate limiting per user (prevent spam reports)
