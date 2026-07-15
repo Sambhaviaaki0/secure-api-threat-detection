@@ -281,10 +281,8 @@ Password: admin123
 
 ## 👨‍💻 Author
 
-**Your Name** — Java Backend Developer
-
-[![GitHub](https://img.shields.io/badge/GitHub-yourusername-black)](https://github.com/yourusername)
-[![LinkedIn](https://img.shields.io/badge/LinkedIn-yourprofile-blue)](https://linkedin.com/in/yourprofile)
+**Sambhavi Aaki**  
+Java Backend Developer | Java | Spring Boot | SQL | DSA
 
 ---
 
