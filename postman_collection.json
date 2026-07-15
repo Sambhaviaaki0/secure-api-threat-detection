@@ -1,0 +1,281 @@
+{
+  "info": {
+    "name": "Secure API Threat Detection Platform",
+    "description": "Complete Postman collection for testing all API endpoints.\n\nHow to use:\n1. Run the Spring Boot app first\n2. Register a user or use admin credentials\n3. Login to get the JWT token\n4. Set the token in the 'Authorization' tab as Bearer Token for protected routes",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080",
+      "type": "string"
+    },
+    {
+      "key": "userToken",
+      "value": "",
+      "type": "string",
+      "description": "Paste the JWT token here after login"
+    },
+    {
+      "key": "adminToken",
+      "value": "",
+      "type": "string",
+      "description": "Paste the admin JWT token here after admin login"
+    }
+  ],
+  "item": [
+    {
+      "name": "🔐 Authentication",
+      "item": [
+        {
+          "name": "1. Register User",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"johndoe\",\n  \"email\": \"john@example.com\",\n  \"password\": \"password123\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/register",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "register"]
+            },
+            "description": "Register a new user. Returns JWT token immediately after registration."
+          },
+          "response": [
+            {
+              "name": "201 Created - Success",
+              "status": "Created",
+              "code": 201,
+              "body": "{\n  \"token\": \"eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJqb2huZG9lIiwiaWF0IjoxNzA1MzE5ODAwLCJleHAiOjE3MDU0MDYyMDB9.SampleTokenHere\",\n  \"tokenType\": \"Bearer\",\n  \"username\": \"johndoe\",\n  \"role\": \"ROLE_USER\",\n  \"message\": \"Registration successful! Welcome to Threat Detection Platform.\"\n}"
+            },
+            {
+              "name": "400 Bad Request - Duplicate Username",
+              "status": "Bad Request",
+              "code": 400,
+              "body": "{\n  \"status\": 400,\n  \"error\": \"Bad Request\",\n  \"message\": \"Username 'johndoe' is already taken\",\n  \"timestamp\": \"2024-01-15T10:30:00\"\n}"
+            },
+            {
+              "name": "400 Bad Request - Validation Failed",
+              "status": "Bad Request",
+              "code": 400,
+              "body": "{\n  \"status\": 400,\n  \"error\": \"Validation Failed\",\n  \"details\": {\n    \"email\": \"Please provide a valid email address\",\n    \"password\": \"Password must be between 6 and 100 characters\"\n  },\n  \"timestamp\": \"2024-01-15T10:30:00\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "2. Login User",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"johndoe\",\n  \"password\": \"password123\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "login"]
+            },
+            "description": "Login with registered credentials. Copy the 'token' value from response and set it as Bearer token for protected requests."
+          },
+          "response": [
+            {
+              "name": "200 OK - Success",
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"token\": \"eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJqb2huZG9lIiwiaWF0IjoxNzA1MzE5ODAwLCJleHAiOjE3MDU0MDYyMDB9.SampleTokenHere\",\n  \"tokenType\": \"Bearer\",\n  \"username\": \"johndoe\",\n  \"role\": \"ROLE_USER\",\n  \"message\": \"Login successful!\"\n}"
+            },
+            {
+              "name": "401 Unauthorized - Wrong Password",
+              "status": "Unauthorized",
+              "code": 401,
+              "body": "{\n  \"status\": 401,\n  \"error\": \"Unauthorized\",\n  \"message\": \"Bad credentials\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "3. Login Admin",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"admin\",\n  \"password\": \"admin123\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "login"]
+            },
+            "description": "Login as admin. Default admin credentials are set in schema.sql. Copy token for admin-only requests."
+          }
+        }
+      ]
+    },
+    {
+      "name": "📋 Threat Reports (User)",
+      "item": [
+        {
+          "name": "4. Get My Reports",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userToken}}",
+                "description": "Replace {{userToken}} with your actual JWT token"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/reports",
+              "host": ["{{baseUrl}}"],
+              "path": ["reports"]
+            },
+            "description": "Get all reports submitted by the currently logged-in user. Set the Authorization header with your JWT token."
+          },
+          "response": [
+            {
+              "name": "200 OK - My Reports",
+              "status": "OK",
+              "code": 200,
+              "body": "[\n  {\n    \"id\": 1,\n    \"title\": \"SQL Injection Attempt\",\n    \"description\": \"Detected SQL injection in the login endpoint with parameter manipulation\",\n    \"suspiciousUrl\": \"http://api.example.com/login?id=1 OR 1=1\",\n    \"severity\": \"HIGH\",\n    \"reportedAt\": \"2024-01-15T10:30:00\",\n    \"userId\": 2,\n    \"username\": \"johndoe\"\n  },\n  {\n    \"id\": 2,\n    \"title\": \"Brute Force on Auth API\",\n    \"description\": \"Multiple failed login attempts from same IP in short time\",\n    \"suspiciousUrl\": \"http://api.example.com/auth/login\",\n    \"severity\": \"MEDIUM\",\n    \"reportedAt\": \"2024-01-15T11:00:00\",\n    \"userId\": 2,\n    \"username\": \"johndoe\"\n  }\n]"
+            },
+            {
+              "name": "401 Unauthorized - No Token",
+              "status": "Unauthorized",
+              "code": 401,
+              "body": "{\n  \"status\": 401,\n  \"error\": \"Unauthorized\",\n  \"message\": \"Full authentication is required to access this resource\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "5. Submit New Report",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"SQL Injection Attempt Detected\",\n  \"description\": \"I observed a suspicious request with SQL injection payload in the user search endpoint. The request contained: ' OR 1=1 -- which bypasses authentication checks.\",\n  \"suspiciousUrl\": \"http://api.example.com/users/search?name=' OR 1=1 --\",\n  \"severity\": \"HIGH\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/reports",
+              "host": ["{{baseUrl}}"],
+              "path": ["reports"]
+            },
+            "description": "Submit a new threat report. Severity can be: LOW, MEDIUM, or HIGH. suspiciousUrl is optional."
+          },
+          "response": [
+            {
+              "name": "201 Created - Report Submitted",
+              "status": "Created",
+              "code": 201,
+              "body": "{\n  \"id\": 1,\n  \"title\": \"SQL Injection Attempt Detected\",\n  \"description\": \"I observed a suspicious request with SQL injection payload...\",\n  \"suspiciousUrl\": \"http://api.example.com/users/search?name=' OR 1=1 --\",\n  \"severity\": \"HIGH\",\n  \"reportedAt\": \"2024-01-15T10:30:00\",\n  \"userId\": 2,\n  \"username\": \"johndoe\"\n}"
+            },
+            {
+              "name": "400 Bad Request - Invalid Severity",
+              "status": "Bad Request",
+              "code": 400,
+              "body": "{\n  \"status\": 400,\n  \"error\": \"Bad Request\",\n  \"message\": \"Invalid severity. Use: LOW, MEDIUM, or HIGH\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "🛠️ Admin Endpoints",
+      "item": [
+        {
+          "name": "6. Get ALL Reports (Admin)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}",
+                "description": "Must use ADMIN JWT token here"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/reports",
+              "host": ["{{baseUrl}}"],
+              "path": ["admin", "reports"]
+            },
+            "description": "Admin only! View all threat reports from all users."
+          },
+          "response": [
+            {
+              "name": "200 OK - All Reports",
+              "status": "OK",
+              "code": 200,
+              "body": "[\n  {\n    \"id\": 1,\n    \"title\": \"SQL Injection\",\n    \"username\": \"johndoe\",\n    \"severity\": \"HIGH\",\n    \"reportedAt\": \"2024-01-15T10:30:00\"\n  },\n  {\n    \"id\": 2,\n    \"title\": \"Brute Force\",\n    \"username\": \"janedoe\",\n    \"severity\": \"MEDIUM\",\n    \"reportedAt\": \"2024-01-15T11:00:00\"\n  }\n]"
+            },
+            {
+              "name": "403 Forbidden - Not Admin",
+              "status": "Forbidden",
+              "code": 403,
+              "body": "{\n  \"status\": 403,\n  \"error\": \"Forbidden\",\n  \"message\": \"Access Denied\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "7. Delete Report (Admin)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/reports/1",
+              "host": ["{{baseUrl}}"],
+              "path": ["admin", "reports", "1"]
+            },
+            "description": "Admin only! Delete a specific report by ID. Change '1' to the actual report ID."
+          },
+          "response": [
+            {
+              "name": "200 OK - Deleted",
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"message\": \"Report with id 1 deleted successfully\"\n}"
+            },
+            {
+              "name": "404 Not Found",
+              "status": "Not Found",
+              "code": 404,
+              "body": "{\n  \"status\": 404,\n  \"error\": \"Resource Not Found\",\n  \"message\": \"Threat report not found with id: 999\",\n  \"timestamp\": \"2024-01-15T10:30:00\"\n}"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

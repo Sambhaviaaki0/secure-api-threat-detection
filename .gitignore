@@ -1,0 +1,28 @@
+# Compiled class files
+target/
+*.class
+
+# Maven
+.mvn/
+mvnw
+mvnw.cmd
+
+# IDE files
+.idea/
+*.iml
+.vscode/
+*.eclipse
+
+# Log files
+*.log
+logs/
+
+# Application properties with secrets (create application-local.properties instead)
+# application.properties is kept for the template — update credentials locally
+
+# OS generated files
+.DS_Store
+Thumbs.db
+
+
+
